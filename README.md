@@ -11,9 +11,9 @@ CastForge separates reusable production mechanics from show-owned editorial poli
 
 ```text
 sources.json ──▶ StoryCluster Gate ──▶ Cited Markdown + EpisodeManifest (v2)
-                  (primary or 2x          │
-                   independent;           ├── --shadow stops here
-                   min_stories check)     ▼
+                  (primary or 2x independent; min_stories check)
+                                    │
+                                    ▼
                                     NotebookLM Audio (MP3 duration probe + short retry)
                                           ▼
                                     Cloudflare R2 Upload (max_bucket_bytes + public HEAD)
@@ -88,7 +88,8 @@ from castforge import EpisodeManifest, SourceItem, StoryCluster
 - `StoryCluster` deduplicates related coverage and enforces source qualification.
 - `EpisodeManifest` records the selected stories, citations, source document path, pipeline version, and public audio identity.
 
-The generic CLI consumes `podcast.yaml` (see [Show Configuration Contract](https://github.com/lifan-builds/castforge/blob/main/docs/instance-contract.md)); show-specific collectors and ranking stay in the show repository.
+The generic CLI consumes `podcast.yaml`; show-specific collectors and ranking stay in the show repository. Its required sections are `show` (identity, cadence, timezone, feed/site/art URLs, episode prefixes), `source`, `selection`, `audio`, `publication` (credentials referenced by environment-variable names), and `outputs`.
+For subscriber shows, the feed URL, episode GUID prefix and date-keyed format, historical enclosure URLs, and cover-art/site URLs are immutable public API.
 
 ## Commands
 

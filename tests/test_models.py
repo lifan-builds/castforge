@@ -2,6 +2,8 @@
 # Copyright (C) 2026 lifan-builds. CastForge; Section 7 attribution terms in ATTRIBUTION.md.
 from __future__ import annotations
 
+import pytest
+
 from castforge.models import EpisodeManifest, SourceItem, StoryCluster
 
 
@@ -17,8 +19,9 @@ def _source(*, source: str = "Acme", authority: str = "primary") -> SourceItem:
     )
 
 
-def test_primary_source_qualifies_story() -> None:
-    story = StoryCluster(
+@pytest.fixture
+def primary_story() -> StoryCluster:
+    return StoryCluster(
         id="release",
         title="A release",
         summary="A documented release happened.",
@@ -27,7 +30,10 @@ def test_primary_source_qualifies_story() -> None:
         sources=(_source(),),
         selection_reason="Primary release",
     )
-    assert story.is_qualified()
+
+
+def test_primary_source_qualifies_story(primary_story: StoryCluster) -> None:
+    assert primary_story.is_qualified()
 
 
 def test_two_independent_sources_qualify_story() -> None:
@@ -69,23 +75,14 @@ def test_attributed_expert_analysis_qualifies_only_as_analysis() -> None:
     ).is_qualified()
 
 
-def test_manifest_json_round_trip(tmp_path) -> None:
-    story = StoryCluster(
-        id="release",
-        title="A release",
-        summary="A documented release happened.",
-        category="models",
-        organization="Acme",
-        sources=(_source(),),
-        selection_reason="Primary release",
-    )
+def test_manifest_json_round_trip(tmp_path, primary_story: StoryCluster) -> None:
     manifest = EpisodeManifest(
         show_slug="show",
         episode_id="show-2026-08-11",
         episode_date="2026-08-11",
         title="Show — 2026-08-11",
         created_at="2026-08-11T13:00:00Z",
-        stories=(story,),
+        stories=(primary_story,),
         source_document="build/sources/2026-08-11.md",
         pipeline_version="0.1.0",
         transcript_url="https://example.com/transcript.vtt",
