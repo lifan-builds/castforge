@@ -1,6 +1,6 @@
 [project]
 name = "castforge"
-version = "0.1.4"
+version = "0.1.5"
 description = "Open-source framework for automated podcast pipelines"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -50,6 +50,9 @@ Issues = "https://github.com/lifan-builds/castforge/issues"
 [build-system]
 requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["castforge*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
