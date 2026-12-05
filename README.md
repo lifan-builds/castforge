@@ -97,11 +97,14 @@ For subscriber shows, the feed URL, episode GUID prefix and date-keyed format, h
 castforge init [directory]
 castforge run [--config CONFIG] [--date YYYY-MM-DD] [--shadow]
 castforge validate [--config CONFIG] [--date YYYY-MM-DD] [--check-public]
+castforge update [--check] [--json]
 ```
 
-Both commands default to `podcast.yaml` in the current directory. When `--date` is omitted, `run` uses today's local date and `validate` checks all episode manifests.
+Both `run` and `validate` default to `podcast.yaml` in the current directory. When `--date` is omitted, `run` uses today's local date and `validate` checks all episode manifests.
 
 `--shadow` generates the source document and manifest without mutating RSS or R2. Same-date production reruns upsert the date-keyed RSS item by GUID instead of duplicating it.
+
+**Background auto-updates:** Enabled by default for `uvx`, `uv tool`, `pipx`, and writable `pip` installs—when a newer release is found, CastForge applies it in a detached background process (skipped on git checkouts, Homebrew/system installs, non-writable prefixes, and CI). Set `DISABLE_AUTOUPDATER=1` or `CASTFORGE_NO_AUTO_UPDATE=1` to disable background auto-updates, or `CASTFORGE_NO_UPDATE_CHECK=1` to disable all update checks.
 
 ## Production configuration
 

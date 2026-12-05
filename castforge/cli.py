@@ -19,9 +19,14 @@ from castforge.runner import NoEpisodeResult, run_episode
 from castforge.scaffold import initialize_show
 from castforge.update import (
     get_update_status,
+    is_auto_update_disabled,
     is_update_check_disabled,
+    mark_auto_update_notified,
     mark_update_notified,
+    maybe_trigger_auto_update,
+    parse_version_tuple,
     run_update,
+    should_notify_auto_updated,
 )
 from castforge.validation import validate_project
 
@@ -61,10 +66,31 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _maybe_print_tty_update_notice() -> None:
-    if not sys.stderr.isatty() or is_update_check_disabled():
+def _bg_check_and_auto_update() -> None:
+    status = get_update_status()
+    if status.update_available:
+        maybe_trigger_auto_update(status)
+
+
+def _maybe_print_tty_update_notice(*, json_output: bool = False) -> None:
+    if is_update_check_disabled():
         return
     status = get_update_status(cached_only=True)
+    if status.update_available:
+        maybe_trigger_auto_update(status)
+    if json_output or not sys.stderr.isatty():
+        return
+    if (
+        status.auto_updated_to
+        and parse_version_tuple(status.auto_updated_to) > parse_version_tuple(__version__)
+    ):
+        if should_notify_auto_updated(status.auto_updated_to):
+            print(
+                f"Updated castforge to v{status.auto_updated_to} in the background (active on next run).",
+                file=sys.stderr,
+            )
+            mark_auto_update_notified(status.auto_updated_to)
+        return
     if status.should_notify and status.latest_version:
         print(
             f"Update available: castforge v{__version__} -> v{status.latest_version} "
@@ -107,8 +133,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if result.get("ok") else 1
 
     bg_update_thread: threading.Thread | None = None
-    if sys.stderr.isatty() and not is_update_check_disabled():
-        bg_update_thread = threading.Thread(target=get_update_status, daemon=True)
+    if not is_update_check_disabled() and (sys.stderr.isatty() or not is_auto_update_disabled()):
+        bg_update_thread = threading.Thread(target=_bg_check_and_auto_update, daemon=True)
         bg_update_thread.start()
 
     try:
@@ -143,5 +169,5 @@ def main(argv: list[str] | None = None) -> int:
 
     if bg_update_thread is not None:
         bg_update_thread.join(timeout=0.05)
-    _maybe_print_tty_update_notice()
+    _maybe_print_tty_update_notice(json_output=bool(getattr(args, "json_output", False)))
     return exit_code
