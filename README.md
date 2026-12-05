@@ -1,5 +1,7 @@
 # CastForge
 
+> **Archived:** This repository is archived and no longer actively maintained. Existing releases remain available on PyPI and GitHub for historical reference.
+
 [![PyPI](https://img.shields.io/pypi/v/castforge.svg)](https://pypi.org/project/castforge/)
 [![Python 3.10+](https://img.shields.io/pypi/pyversions/castforge.svg)](https://pypi.org/project/castforge/)
 [![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](https://github.com/lifan-builds/castforge/blob/main/LICENSE)
