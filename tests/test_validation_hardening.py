@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 lifan-builds. CastForge; Section 7 attribution terms in ATTRIBUTION.md.
+import ast
 import xml.etree.ElementTree as ET
 from datetime import date
 from pathlib import Path
@@ -100,3 +101,20 @@ def test_duration_limit_must_be_positive_and_finite(show_project, limit):
     path.write_text(path.read_text().replace("audio:\n", f"audio:\n  max_duration_seconds: {limit}\n"))
     with pytest.raises(ValueError, match=r"audio\.max_duration_seconds must be positive and finite"):
         load_config(path)
+
+
+def test_optional_provider_sdks_stay_lazy():
+    forbidden = {"google", "notebooklm", "boto3", "botocore"}
+    src_root = Path(__file__).resolve().parents[1] / "src" / "castforge"
+    violations: list[str] = []
+    for py_file in sorted(src_root.rglob("*.py")):
+        tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+        for node in tree.body:
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.split(".")[0] in forbidden:
+                        violations.append(f"{py_file.name}: import {alias.name}")
+            elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+                if node.module.split(".")[0] in forbidden:
+                    violations.append(f"{py_file.name}: from {node.module}")
+    assert violations == [], f"Optional provider SDKs must remain lazy: {violations}"
