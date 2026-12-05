@@ -213,7 +213,6 @@ def test_get_update_status_falls_back_to_github_and_respects_override(
     assert status.latest_version == "0.9.1"
     assert status.update_available is True
 
-    # CASTFORGE_VERSION_CHECK_URL override
     override_url = "https://example.test/castforge-version.json"
     monkeypatch.setenv("CASTFORGE_VERSION_CHECK_URL", override_url)
     visited.clear()
